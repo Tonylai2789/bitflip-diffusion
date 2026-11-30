@@ -1,0 +1,9 @@
+{
+  "exhaustive_run": "logs\\exhaustive_cifar10",
+  "campaign_run": "logs\\cifar10_campaign_a",
+  "campaign_rows": 9600,
+  "matched": 9600,
+  "mismatched": 0,
+  "missing_from_exhaustive": 0,
+  "first_mismatches": []
+}
