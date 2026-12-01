@@ -4,6 +4,8 @@ We flipped every bit of every convolution and linear weight, one at a time, in b
 
 This note covers only what the full runs found. How these results compare with last week's 9,600-fault samples, and which of last week's explanations hold up, is in [`hypotheses-check-2026-11-30.md`](hypotheses-check-2026-11-30.md). (Updated Nov 30: figures and tables added; the comparison sections moved to that note.)
 
+How the runs and the analysis were done, step by step: [`procedure-week3.md`](procedure-week3.md).
+
 **Words used** (same as before): **SDC** = all scores finite, but at least one of the 10,000 predictions changed. **Large SDC** = SDC where accuracy fell by more than 0.1 pp (more than 10 images). **Damaging** = large SDC or non-finite.
 
 ## 1. Main findings
@@ -39,7 +41,7 @@ This note covers only what the full runs found. How these results compare with l
 - CIFAR-10: `fd72aafbf44ca356e04967ebd7dbba1e9d703f9984141e3379456ce38bb6ac20`
 
 - **The Fashion-MNIST run stopped once and was resumed** at weight 956 on Nov 24. Its restart is recorded in `run.json`. The row count and the check that each fault appears once show that the resume left no gaps or duplicates.
-- **The CIFAR-10 run is marked `git_dirty: true`.** An uncommitted row in the work log (`plan-resnet20-week2.md`) is the likely cause: on Nov 29 it was the only modified tracked file. Git can't show what was modified when the run started. But the SHA-256 hashes of `resnet20_fault.py`, `bitflip.py` and `resnet20.json` recorded at the start are the same as those of the clean Fashion-MNIST run. On Nov 29, git showed no changes in `src/` or `configs/` against `f2a865d`. (`bitflip.py`'s hash differs from git's stored copy only in line endings: Windows CRLF against LF.)
+- **The CIFAR-10 run is marked `git_dirty: true`.** An uncommitted row in the work log (now [`work-log.md`](work-log.md)) is the likely cause: on Nov 29 it was the only modified tracked file. Git can't show what was modified when the run started. But the SHA-256 hashes of `resnet20_fault.py`, `bitflip.py` and `resnet20.json` recorded at the start are the same as those of the clean Fashion-MNIST run. On Nov 29, git showed no changes in `src/` or `configs/` against `f2a865d`. (`bitflip.py`'s hash differs from git's stored copy only in line endings: Windows CRLF against LF.)
 - **The run was done once, not twice.** The check for repeatability is the 9,600-row overlap per dataset, which is about 0.2% of the faults.
 - The full `faults.csv` files (about 360 MB each) are too large for git. They are kept on the PC, and a compressed copy is in a shared Google Drive folder as 6 parts per dataset, split by layer group. Joined in order, the parts give back a file with the SHA-256 above.
 

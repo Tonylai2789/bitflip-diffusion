@@ -7,7 +7,7 @@ Last week's results came from a sample of 600 weights per network. This week we 
 - **This week's results on their own:** [`results-exhaustive-2026-11-29.md`](results-exhaustive-2026-11-29.md)
 - **Last week's results (the sample):** [`results-2026-11-20.md`](results-2026-11-20.md), called **R** below
 - **Last week's damage analysis (the sample):** [`analysis-damage-2026-11-23.md`](analysis-damage-2026-11-23.md), called **A** below
-- **Method and settings, written for the VGG group:** [`for-vgg-group-2026-11-21.md`](for-vgg-group-2026-11-21.md)
+- **What we did, step by step:** [`procedure-week2.md`](procedure-week2.md) (last week's sample) and [`procedure-week3.md`](procedure-week3.md) (this week's full run and the tests in this note)
 - **Project overview:** [`README.md`](README.md)
 - **Every number behind this note:** [`logs/hypotheses_check.md`](logs/hypotheses_check.md), [`logs/exhaustive_vs_sampled.txt`](logs/exhaustive_vs_sampled.txt), [`logs/exhaustive_damage_tables.md`](logs/exhaustive_damage_tables.md)
 

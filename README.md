@@ -27,10 +27,11 @@ cifar10/        Tier S: DDPM on CIFAR-10 (results machine: Windows RTX 5090 PC)
   logs/         one folder per run: run.json (committed) + images/, grid.png, samples.npy (git-ignored)
   notebooks/
   requirements.txt   pinned PC stack
-mnist/          small MNIST network bit-flip study (results machine: MacBook M5 Pro)
-                see mnist/README.md
-resnet20/       Week 2: ResNet-20 bit-flip study on Fashion-MNIST and CIFAR-10
-                (results machine: Windows RTX 5090 PC; own .venv), see resnet20/README.md
+mnist/          Week 1: small MNIST network bit-flip study (results machine: MacBook M5 Pro)
+                see mnist/README.md and mnist/procedure-week1.md
+resnet20/       Weeks 2 and 3: ResNet-20 bit-flip study on Fashion-MNIST and CIFAR-10
+                (results machine: Windows RTX 5090 PC; own .venv), see resnet20/README.md,
+                resnet20/procedure-week2.md and resnet20/procedure-week3.md
 ```
 
 ## Setup (results machine: RTX 5090)

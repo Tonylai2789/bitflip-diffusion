@@ -3,12 +3,10 @@
 A short guide for people. The files in this folder:
 
 - [`results-2026-11-09.md`](results-2026-11-09.md): **the results file.** The results, the fault-model paragraph and the four short answers.
-- [`extra-details-mnist-week1.md`](extra-details-mnist-week1.md): supporting details left out of the results file to keep it short.
-- [`walkthrough-mnist-week1.md`](walkthrough-mnist-week1.md): a plain-language walkthrough of the whole week, step by step.
-- [`plan-mnist-week1.md`](plan-mnist-week1.md): the full step-by-step plan, written for AI agents.
-- [`handoff-mnist-week1.md`](handoff-mnist-week1.md): the earlier handoff note.
+- [`procedure-week1.md`](procedure-week1.md): **the procedure.** What we did, step by step, with every setting, check and command.
+- [`work-log.md`](work-log.md): the dated record of each step, and the rules for anyone continuing the work.
 
-**Status (Nov 9):** the official runs are done and every check passed (results below). Tony's fault-model paragraph and four short answers are written. The plan's work log has the details. **Due:** Monday, Nov 9.
+**Status (Nov 9):** the official runs are done and every check passed (results below). Tony's fault-model paragraph and four short answers are written. The [work log](work-log.md) has the details. **Due:** Monday, Nov 9.
 
 ## What we're doing
 
@@ -145,7 +143,7 @@ The same 300 weights are reused for every bit, so faults within a field aren't i
 
 **Result files:** [`chosen_elements.csv`](logs/campaign_a/chosen_elements.csv) (the 300 weights) and [`faults.csv`](logs/campaign_a/faults.csv) (one row per fault). Every run folder has a `run.json` with the commit, seeds, machine, library versions, data and model hashes, and timings.
 
-**Choices the team doc leaves open** (full list in section 5 of the plan):
+**Choices the team doc leaves open** (full list in section 5 of the [procedure](procedure-week1.md)):
 - The baseline for comparison is the fault-free FP16 network on the Mac GPU.
 - Inputs are normalized with mean 0.1307 and std 0.3081.
 - The device that runs the network can affect whether a large fault ends as non-finite or SDC, so these results are specific to the Mac GPU.
@@ -154,4 +152,4 @@ The same 300 weights are reused for every bit, so faults within a field aren't i
 ## Sources
 
 - Team Google Doc, "Proposal" tab, section *Tasks (Nov 4 – Nov 9)*. It has the final say on the rules.
-- [`handoff-mnist-week1.md`](handoff-mnist-week1.md): the earlier handoff note.
+- [`procedure-week1.md`](procedure-week1.md): how each step was done.

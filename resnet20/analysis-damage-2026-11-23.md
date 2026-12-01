@@ -2,7 +2,7 @@
 
 This note explains *why* the damaging faults in our Week 2 campaigns sit where they do: almost all in bit 14, and disproportionately in the final layer (`fc`). It uses the same sampled campaigns as [`results-2026-11-20.md`](results-2026-11-20.md) (`logs/fmnist_campaign_a`, `logs/cifar10_campaign_a`: 600 weights × 16 bits = 9,600 faults per dataset, each run on all 10,000 test images).
 
-Every number here is printed by [`src/analyze_damage.py`](src/analyze_damage.py). It takes `faults.csv` paths, so it can be rerun unchanged on the exhaustive run when that finishes (section 7).
+Every number here is printed by [`src/analyze_damage.py`](src/analyze_damage.py). It takes `faults.csv` paths, so it can be rerun unchanged on the exhaustive run when that finishes (section 7). How the campaigns themselves were run: [`procedure-week2.md`](procedure-week2.md).
 
 **Words used:**
 

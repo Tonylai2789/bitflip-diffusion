@@ -1,8 +1,15 @@
 # ResNet-20 bit-flip study (Week 2, Nov 10 – Nov 16, 2026)
 
-A short guide for people. The full step-by-step plan for AI agents, with every decision and a work log, is [`plan-resnet20-week2.md`](plan-resnet20-week2.md).
+A short guide for people. The files in this folder:
 
-**Status (Nov 18):** the official runs are done for both datasets, from committed code, and every check passed. Test accuracy in FP16: Fashion-MNIST 93.32%, CIFAR-10 91.35%. Each 9,600-fault test gave identical results both times. Out of 9,600 faults, answers changed silently (SDC) in 4,525 on Fashion-MNIST and 6,172 on CIFAR-10. Details are in the plan's work log.
+- [`procedure-week2.md`](procedure-week2.md): **what we did in Week 2**, step by step: the sampled study of 9,600 faults per dataset.
+- [`results-2026-11-20.md`](results-2026-11-20.md) and [`analysis-damage-2026-11-23.md`](analysis-damage-2026-11-23.md): the Week 2 results and the analysis of where the damage comes from.
+- [`procedure-week3.md`](procedure-week3.md): **what we did in Week 3**, step by step: every single-bit fault, and the check of Week 2's conclusions.
+- [`results-exhaustive-2026-11-29.md`](results-exhaustive-2026-11-29.md): the Week 3 results.
+- [`hypotheses-check-2026-11-30.md`](hypotheses-check-2026-11-30.md): which Week 2 conclusions hold up, and the weighting error in the Week 2 totals.
+- [`work-log.md`](work-log.md): the dated record of each step, and the rules for anyone continuing the work.
+
+**Status (Nov 18):** the official runs are done for both datasets, from committed code, and every check passed. Test accuracy in FP16: Fashion-MNIST 93.32%, CIFAR-10 91.35%. Each 9,600-fault test gave identical results both times. Out of 9,600 faults, answers changed silently (SDC) in 4,525 on Fashion-MNIST and 6,172 on CIFAR-10. Details are in the [work log](work-log.md).
 
 **Status (Nov 30):** every possible single-bit weight fault has now been tested on both networks: 8.58 million faults. Over the whole network, 37.0% (Fashion-MNIST) and 55.4% (CIFAR-10) of faults are SDC, and 3.05% / 4.67% do real damage. Results: [`results-exhaustive-2026-11-29.md`](results-exhaustive-2026-11-29.md). Which of the earlier conclusions hold up: [`hypotheses-check-2026-11-30.md`](hypotheses-check-2026-11-30.md). The Nov 18 totals above count the four layer groups equally, so they are not totals for the whole network.
 
