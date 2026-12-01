@@ -4,6 +4,8 @@ A short guide for people. The full step-by-step plan for AI agents, with every d
 
 **Status (Nov 18):** the official runs are done for both datasets, from committed code, and every check passed. Test accuracy in FP16: Fashion-MNIST 93.32%, CIFAR-10 91.35%. Each 9,600-fault test gave identical results both times. Out of 9,600 faults, answers changed silently (SDC) in 4,525 on Fashion-MNIST and 6,172 on CIFAR-10. Details are in the plan's work log.
 
+**Status (Nov 30):** every possible single-bit weight fault has now been tested on both networks: 8.58 million faults. Over the whole network, 37.0% (Fashion-MNIST) and 55.4% (CIFAR-10) of faults are SDC, and 3.05% / 4.67% do real damage. Results: [`results-exhaustive-2026-11-29.md`](results-exhaustive-2026-11-29.md). Which of the earlier conclusions hold up: [`hypotheses-check-2026-11-30.md`](hypotheses-check-2026-11-30.md). The Nov 18 totals above count the four layer groups equally, so they are not totals for the whole network.
+
 ## What we're doing
 
 Week 1 flipped single bits in the weights of a small digit-recognition network (MNIST). This week repeats that on a deeper network, **ResNet-20**, trained on two image datasets:

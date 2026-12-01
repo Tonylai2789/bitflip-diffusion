@@ -1,6 +1,8 @@
 # Every single-bit weight fault in ResNet-20: exact results (Nov 29, 2026)
 
-We flipped every bit of every convolution and linear weight, one at a time, in both trained networks. Each fault was run on all 10,000 test images. These are exact counts for these two trained networks, so they have no sampling error. They replace the estimates from the 9,600-fault samples in [`results-2026-11-20.md`](results-2026-11-20.md) and [`analysis-damage-2026-11-23.md`](analysis-damage-2026-11-23.md). Section 6 lists the statements in those two files that the full data changes.
+We flipped every bit of every convolution and linear weight, one at a time, in both trained networks. Each fault was run on all 10,000 test images. These are exact counts for these two trained networks, so they have no sampling error.
+
+This note covers only what the full runs found. How these results compare with last week's 9,600-fault samples, and which of last week's explanations hold up, is in [`hypotheses-check-2026-11-30.md`](hypotheses-check-2026-11-30.md). (Updated Nov 30: figures and tables added; the comparison sections moved to that note.)
 
 **Words used** (same as before): **SDC** = all scores finite, but at least one of the 10,000 predictions changed. **Large SDC** = SDC where accuracy fell by more than 0.1 pp (more than 10 images). **Damaging** = large SDC or non-finite.
 
@@ -14,10 +16,10 @@ We flipped every bit of every convolution and linear weight, one at a time, in b
 | Non-finite (all from bit 14) | 3,995 (0.09%) | 17,975 (0.42%) |
 | **Damaging** | **130,823 (3.05%)** | **200,350 (4.67%)** |
 
-1. **SDC is less common than the 47% / 64% we reported.** Those totals counted the four layer groups equally. In the real network, stage 3 holds 76% of the weights and has the lowest SDC share, so the network-wide figures are 37% / 55%. With equal group weights, the exact figures are 46.88% / 64.32%, against 47.14% / 64.29% in the sample. So the sample was accurate, but it answered a different question.
+1. **37% (Fashion-MNIST) and 55% (CIFAR-10) of all single-bit weight faults are SDC.** These are lower than last week's 47% / 64%, because last week's totals counted the four layer groups equally and stage 3, which holds 76% of the weights, has the lowest SDC share. See the [hypotheses note](hypotheses-check-2026-11-30.md#2-the-weighting-error-in-last-weeks-totals).
 2. **Most SDC is still tiny.** In 92.0% (Fashion-MNIST) and 92.3% (CIFAR-10) of SDC faults, accuracy fell by at most 10 images or went up.
 3. **Bit 14 causes 96.7% / 86.1% of all damaging faults.** Bit 12 is next, with 2.6% / 10.0%.
-4. **`fc` is not the most fragile tensor. The stem (`conv1`) is.** Its damaging share is 2.0 / 1.7 times that of `fc` (section 4). The sample had only 1 and 3 stem weights, too few to show this.
+4. **The most fragile layer is the first one (the stem, `conv1`), then the final layer (`fc`).** 13.4% / 14.9% of the stem's faults are damaging, 2.0 / 1.7 times the share in `fc` (section 4).
 5. **Most damage is in stage 3**, because most weights are there: 74% / 67% of damaging faults. `fc` has 0.5% / 0.4%.
 
 ## 2. Checks
@@ -39,9 +41,15 @@ We flipped every bit of every convolution and linear weight, one at a time, in b
 - **The Fashion-MNIST run stopped once and was resumed** at weight 956 on Nov 24. Its restart is recorded in `run.json`. The row count and the check that each fault appears once show that the resume left no gaps or duplicates.
 - **The CIFAR-10 run is marked `git_dirty: true`.** An uncommitted row in the work log (`plan-resnet20-week2.md`) is the likely cause: on Nov 29 it was the only modified tracked file. Git can't show what was modified when the run started. But the SHA-256 hashes of `resnet20_fault.py`, `bitflip.py` and `resnet20.json` recorded at the start are the same as those of the clean Fashion-MNIST run. On Nov 29, git showed no changes in `src/` or `configs/` against `f2a865d`. (`bitflip.py`'s hash differs from git's stored copy only in line endings: Windows CRLF against LF.)
 - **The run was done once, not twice.** The check for repeatability is the 9,600-row overlap per dataset, which is about 0.2% of the faults.
-- The full `faults.csv` files are kept only on the PC, not in git.
+- The full `faults.csv` files (about 360 MB each) are too large for git. They are kept on the PC, and a compressed copy is in a shared Google Drive folder as 6 parts per dataset, split by layer group. Joined in order, the parts give back a file with the SHA-256 above.
 
 ## 3. Results by bit
+
+![Stacked bars per bit: masked, small SDC, large SDC, non-finite, for the full runs](figures/exh2_outcomes_by_bit.png)
+
+**What it shows:** one bar per bit position, for every weight in the network; top panel Fashion-MNIST, bottom panel CIFAR-10. Each bar is all the faults at that bit, split by outcome, so it adds up to 100%. Gray is masked. Light blue is SDC where accuracy fell by at most 10 images or rose. Dark blue is SDC where it fell by more. Orange is non-finite.
+
+**What we see:** gray shrinks steadily through the mantissa (bits 0–9). Damage (dark blue and orange) stays close to zero until the exponent, and nearly all of it is at bit 14.
 
 Shares of all faults at each bit, network-wide (268,048 / 268,336 faults per bit). The last two columns are the exact damaging counts. Source: `per_bit.csv` in each run folder and [`logs/exhaustive_damage_tables.md`](logs/exhaustive_damage_tables.md).
 
@@ -68,7 +76,102 @@ Shares of all faults at each bit, network-wide (268,048 / 268,336 faults per bit
 - **Bit 14 is masked in a few cases:** 527 on Fashion-MNIST (all in stage 3) and 7 on CIFAR-10.
 - **Bit 14 damages 47.2% / 64.3% of the weights it hits.** Its median SDC drop is only 0.06 / 0.21 pp, because the outcomes split into two groups: almost no effect, or a collapse. The lowest accuracy after any bit-14 fault was 1.41% / 1.66%.
 
+### The counts behind the figure
+
+**Fashion-MNIST** (268,048 faults per bit)
+
+| Bit | Masked | SDC, small | SDC, large | Non-finite |
+|---|---|---|---|---|
+| 0 | 249,685 (93.1%) | 18,363 (6.85%) | 0 (0%) | 0 (0%) |
+| 1 | 243,885 (91.0%) | 24,163 (9.01%) | 0 (0%) | 0 (0%) |
+| 2 | 237,510 (88.6%) | 30,538 (11.4%) | 0 (0%) | 0 (0%) |
+| 3 | 231,558 (86.4%) | 36,490 (13.6%) | 0 (0%) | 0 (0%) |
+| 4 | 225,886 (84.3%) | 42,162 (15.7%) | 0 (0%) | 0 (0%) |
+| 5 | 220,592 (82.3%) | 47,456 (17.7%) | 0 (0%) | 0 (0%) |
+| 6 | 215,371 (80.3%) | 52,677 (19.7%) | 0 (0%) | 0 (0%) |
+| 7 | 208,736 (77.9%) | 59,312 (22.1%) | 0 (0%) | 0 (0%) |
+| 8 | 198,202 (73.9%) | 69,846 (26.1%) | 0 (0%) | 0 (0%) |
+| 9 | 178,377 (66.5%) | 89,669 (33.5%) | 2 (0.001%) | 0 (0%) |
+| 10 | 147,443 (55.0%) | 120,588 (45.0%) | 17 (0.006%) | 0 (0%) |
+| 11 | 118,814 (44.3%) | 149,111 (55.6%) | 123 (0.046%) | 0 (0%) |
+| 12 | 32,428 (12.1%) | 232,260 (86.6%) | 3,360 (1.25%) | 0 (0%) |
+| 13 | 102,709 (38.3%) | 164,637 (61.4%) | 702 (0.262%) | 0 (0%) |
+| 14 | 527 (0.197%) | 140,984 (52.6%) | 122,542 (45.7%) | 3,995 (1.49%) |
+| 15 | 87,099 (32.5%) | 180,867 (67.5%) | 82 (0.031%) | 0 (0%) |
+
+**CIFAR-10** (268,336 faults per bit)
+
+| Bit | Masked | SDC, small | SDC, large | Non-finite |
+|---|---|---|---|---|
+| 0 | 232,935 (86.8%) | 35,401 (13.2%) | 0 (0%) | 0 (0%) |
+| 1 | 222,567 (82.9%) | 45,769 (17.1%) | 0 (0%) | 0 (0%) |
+| 2 | 211,334 (78.8%) | 57,002 (21.2%) | 0 (0%) | 0 (0%) |
+| 3 | 199,728 (74.4%) | 68,608 (25.6%) | 0 (0%) | 0 (0%) |
+| 4 | 187,338 (69.8%) | 80,998 (30.2%) | 0 (0%) | 0 (0%) |
+| 5 | 173,999 (64.8%) | 94,337 (35.2%) | 0 (0%) | 0 (0%) |
+| 6 | 158,073 (58.9%) | 110,263 (41.1%) | 0 (0%) | 0 (0%) |
+| 7 | 137,981 (51.4%) | 130,355 (48.6%) | 0 (0%) | 0 (0%) |
+| 8 | 113,191 (42.2%) | 155,142 (57.8%) | 3 (0.001%) | 0 (0%) |
+| 9 | 85,143 (31.7%) | 183,160 (68.3%) | 33 (0.012%) | 0 (0%) |
+| 10 | 59,265 (22.1%) | 208,864 (77.8%) | 207 (0.077%) | 0 (0%) |
+| 11 | 40,155 (15.0%) | 225,005 (83.9%) | 3,176 (1.18%) | 0 (0%) |
+| 12 | 13,609 (5.07%) | 234,681 (87.5%) | 20,046 (7.47%) | 0 (0%) |
+| 13 | 34,527 (12.9%) | 231,110 (86.1%) | 2,699 (1.01%) | 0 (0%) |
+| 14 | 7 (0.003%) | 95,781 (35.7%) | 154,573 (57.6%) | 17,975 (6.70%) |
+| 15 | 28,251 (10.5%) | 238,447 (88.9%) | 1,638 (0.610%) | 0 (0%) |
+
 ## 4. Where the faults are
+
+### The layers and their groups
+
+ResNet-20 has 20 weight layers: the first convolution (the stem), three stages of 3 blocks with 2 convolutions each, and the final linear layer (`fc`). Every convolution is 3 × 3, so a layer has 9 × channels in × channels out weights.
+
+| Group | Layers (names in the code) | Channels in → out | Weights per layer | Weights in the group (F / C) |
+|---|---|---|---|---|
+| stem + stage 1 | stem: `conv1` | 1 or 3 → 16 | 144 / 432 | 13,968 / 14,256 |
+| | 6 convolutions: `layer1.0` to `layer1.2`, `conv1` and `conv2` | 16 → 16 | 2,304 | |
+| stage 2 | first convolution: `layer2.0.conv1` | 16 → 32 | 4,608 | 50,688 |
+| | the other 5 convolutions of `layer2` | 32 → 32 | 9,216 | |
+| stage 3 | first convolution: `layer3.0.conv1` | 32 → 64 | 18,432 | 202,752 |
+| | the other 5 convolutions of `layer3` | 64 → 64 | 36,864 | |
+| final layer | `fc` | 64 → 10 classes | 640 | 640 |
+
+Stage 3 holds 75.6% of the weights, stage 2 18.9%, stem + stage 1 5.2% / 5.3% and `fc` 0.24%.
+
+### Every layer
+
+![SDC, damaging and non-finite share for each of the 20 layers](figures/exh4_by_layer.png)
+
+**What it shows:** one pair of bars per layer, in order from the input (top) to the output (bottom): blue Fashion-MNIST, red CIFAR-10. The three panels are the share of that layer's faults that are SDC, damaging and non-finite. **The three panels have different scales.** "Stage 2 · 1.2" means stage 2, block 1, second convolution.
+
+**What we see:**
+
+- **SDC falls with depth**, from 81% / 93% in the stem to 19% / 30% in the last convolution.
+- **Damage is highest in the stem (13.4% / 14.9%), then in `fc` (6.7% / 8.7%).** The other layers are at 2.9–4.1% on Fashion-MNIST and 3.0–8.4% on CIFAR-10.
+- **`fc` has the highest non-finite rate** (2.1% / 4.3%).
+
+| Layer | Weights (F / C) | SDC % (F / C) | Damaging % (F / C) | Non-finite % (F / C) |
+|---|---|---|---|---|
+| stem (`conv1`) | 144 / 432 | 81.3 / 92.9 | 13.4 / 14.9 | 0.955 / 1.37 |
+| stage 1, block 1, conv 1 | 2,304 | 62.9 / 85.7 | 3.36 / 8.19 | 0.095 / 0.315 |
+| stage 1, block 1, conv 2 | 2,304 | 64.2 / 85.7 | 3.86 / 8.41 | 0.111 / 0.591 |
+| stage 1, block 2, conv 1 | 2,304 | 65.0 / 86.9 | 2.96 / 7.20 | 0.231 / 0.602 |
+| stage 1, block 2, conv 2 | 2,304 | 61.4 / 85.0 | 3.83 / 6.94 | 0.043 / 0.320 |
+| stage 1, block 3, conv 1 | 2,304 | 62.3 / 86.2 | 2.88 / 8.32 | 0.271 / 0.743 |
+| stage 1, block 3, conv 2 | 2,304 | 60.4 / 83.6 | 4.10 / 6.90 | 0.043 / 0.326 |
+| stage 2, block 1, conv 1 | 4,608 | 61.1 / 85.3 | 2.89 / 8.01 | 0.401 / 0.633 |
+| stage 2, block 1, conv 2 | 9,216 | 61.9 / 76.1 | 3.35 / 5.87 | 0.013 / 0.195 |
+| stage 2, block 2, conv 1 | 9,216 | 59.1 / 73.2 | 2.91 / 5.80 | 0.294 / 0.482 |
+| stage 2, block 2, conv 2 | 9,216 | 58.3 / 71.5 | 3.21 / 5.27 | 0.001 / 0.071 |
+| stage 2, block 3, conv 1 | 9,216 | 58.0 / 72.2 | 2.96 / 5.64 | 0.227 / 0.513 |
+| stage 2, block 3, conv 2 | 9,216 | 55.0 / 63.7 | 2.97 / 5.01 | 0.001 / 0.060 |
+| stage 3, block 1, conv 1 | 18,432 | 50.8 / 60.9 | 3.03 / 5.76 | 0.304 / 0.492 |
+| stage 3, block 1, conv 2 | 36,864 | 34.9 / 56.0 | 3.08 / 4.74 | 0.015 / 0.076 |
+| stage 3, block 2, conv 1 | 36,864 | 32.1 / 52.7 | 3.10 / 4.18 | 0.125 / 0.582 |
+| stage 3, block 2, conv 2 | 36,864 | 26.5 / 49.6 | 2.94 / 3.93 | 0.021 / 0.332 |
+| stage 3, block 3, conv 1 | 36,864 | 26.3 / 50.8 | 2.96 / 4.16 | 0.038 / 0.662 |
+| stage 3, block 3, conv 2 | 36,864 | 18.5 / 29.6 | 2.90 / 2.98 | 0.052 / 0.467 |
+| final layer (`fc`) | 640 | 36.1 / 50.0 | 6.72 / 8.69 | 2.09 / 4.32 |
 
 ### Number of weights against share of faults
 
@@ -129,71 +232,14 @@ Every weight gets 16 faults, so each group's share of the faults tested is exact
   On CIFAR-10, a third of the "down" faults are damaging, usually by 0.1–1 pp. The rule therefore predicts *collapse* well, but not whether a fault is *damaging*.
 - **Stem:** every bit-14 flip is damaging, whether the rule says "up" or "down". The stem reads normalized pixels, which can be negative. A huge weight can then give large positive values at some pixels whichever sign it has, and these pass the ReLU. That would explain why neither direction is safe. *We haven't measured the activations, so this explanation is untested.*
 
-## 5. How good were the samples?
-
-Full comparison: [`logs/exhaustive_vs_sampled.txt`](logs/exhaustive_vs_sampled.txt), made by [`src/compare_exact.py`](src/compare_exact.py).
-
-**Network-wide.** Here each group's sampled share is weighted by its real size:
-
-| | F-MNIST sampled | F-MNIST exact | CIFAR-10 sampled | CIFAR-10 exact |
-|---|---|---|---|---|
-| SDC % | 36.76 | 36.98 | 54.49 | 55.37 |
-| Damaging % | 3.09 [2.67, 3.50] | 3.05 | 4.28 [3.82, 4.75] | 4.67 |
-| Non-finite % | 0.020 | 0.093 | 0.226 | 0.419 |
-
-The damaging intervals are the ones from the Nov 23 analysis, and both contain the exact value. Non-finite faults were badly underestimated. Few of the sampled faults in the conv groups were non-finite (stage 3 had 0 and 4), and those groups hold most of the weights.
-
-**Did the sampled 95% Wilson intervals contain the exact value?**
-
-| | Fashion-MNIST | CIFAR-10 |
-|---|---|---|
-| SDC, by group | 4 of 4 | **3 of 4** (stage 2: exact 72.6%, interval [73.7, 77.1]) |
-| Non-finite, by group | 4 of 4 | **3 of 4** (stage 3: exact 0.430%, just above the interval's top end, which rounds to 0.43%) |
-| Damaging, by group | 4 of 4 | 4 of 4 |
-| SDC, by bit | 16 of 16 | 16 of 16 |
-| Damaging, by bit | 16 of 16 | 16 of 16 |
-| SDC, by group and bit (64 cells) | 60 of 64 | 58 of 64 |
-
-- **By bit:** the sampled shares count the four groups equally, so the check uses the exact shares averaged the same way. They should not be compared with the network-wide shares in section 3. For example, bit 0 on Fashion-MNIST has 16.0% SDC in the sample, 15.8% in the exact equal-group average and 6.9% network-wide. Many of the 16 damaging checks are easy to pass, because both the sample and the exact share are zero or close to it.
-- **By group:** 22 of the 24 intervals contain the exact value. These intervals treat the 2,400 faults in a group as independent, but they come from only 150 weights, so they are generally too narrow. That can't be the whole explanation for CIFAR-10 stage 2: the analysis's wider interval, which resamples weights, was [73.2, 77.6] and misses 72.6% too. One sample can't tell us whether a particular miss was just bad luck.
-- **By group and bit:** each of these cells has one fault per sampled weight, so that problem doesn't apply within a cell. For SDC, 118 of 128 cells (92%) contain the exact value. The cells in a group share the same 150 weights, so the misses aren't independent, and this is only a rough check of the 95% level.
-
-## 6. Earlier statements that the full data changes
-
-I haven't edited the two earlier files. These statements need a correction, or a note that they describe only the sample:
-
-| Earlier statement | Full data |
-|---|---|
-| Results, finding 1: 47% / 64% of faults are SDC | True when the groups count equally. Network-wide: 37.0% / 55.4% |
-| Results, finding 2: 4.1% / 6.3% are damaging or non-finite | The same issue. Network-wide: 3.05% / 4.67% |
-| Results, finding 3 and analysis: bit 14 gives 93% / 79% of the damage | Network-wide: 96.7% / 86.1% |
-| Results, finding 6 and section 5: non-finite outputs come mostly from `fc`. Analysis: `fc` gives 93% / 79% of them | Only when the groups count equally. `fc` has the highest *rate*, but 5.4% / 2.5% of the non-finite faults in the network. Stage 3 has 59.5% / 77.6% |
-| Results, section 3: bit 12 has the most SDC | Network-wide, bit 14 has more on Fashion-MNIST (98.3% against 87.9%). Bit 12 is still highest on CIFAR-10 (94.9% against 93.3%) |
-| Results, section 3: bit 14 never masks, and half of its faults or more are damaging SDC | It masks 527 / 7 faults. Damaging (large) SDC is 45.7% / 57.6% of its faults |
-| Results, section 3: median bit-14 SDC drop 6.44 / 1.00 pp; worst accuracy 4.6% / 8.1% | Median 0.06 / 0.21 pp network-wide. Worst after any bit-14 fault: 1.41% / 1.66% |
-| Results, section 5: on CIFAR-10, `fc` and stem + stage 1 tie on damage | `fc` is higher as a group (8.69% against 7.88%), but the stem tensor alone is 14.92% |
-| Both: no mantissa fault is damaging | 2 / 36 are |
-| Analysis, short answer 3: no "down" fault fell by 1 pp or more (Fashion-MNIST) or 5 pp or more (CIFAR-10) | 17 fell into the 1–5 pp bin on Fashion-MNIST. On CIFAR-10, 135 are in the bins above 5 pp, and 1 is non-finite |
-| Analysis, short answer 2 and section 2: `fc` is the most fragile layer per weight | Not for damage: the stem's damaging share is 2.0 / 1.7 times as high |
-| Analysis, short answer 1: the half-size first conv shows no consistent effect on damage, and differs in only one of four comparisons | It is higher in both CIFAR-10 stages and neither Fashion-MNIST stage, but this can't be separated from its position and stride |
-| Analysis, section 1: size against damaging share −0.18 / −0.88 | −0.40 / −0.93 |
-
-**What held up:**
-
-- Damage is rare, and most of it is from bit 14.
-- SDC is mostly tiny.
-- The sample's network-wide damaging intervals contain the exact values.
-- Every bit-14 fault in `fc` is damaging, and one line of arithmetic predicts its outcome.
-- `fc`'s non-finite outputs are mostly overflow rather than inf/NaN weights.
-
-## 7. Limits
+## 5. Limits
 
 - The counts are exact only for these two trained networks. A network trained again would have different weights and therefore different counts.
 - Only conv and linear weights were tested, one bit at a time. Biases and batch-norm values were not.
 - A fault is SDC if even one prediction changes. "Damaging" depends on the 0.1 pp cut-off. This matters most for the CIFAR-10 "down" faults, because many of them are in the 0.1–1 pp bin.
 - **The damage tables include some wording meant for the sampled data.** The sentence "Groups were sampled equally, so the overall X% treats `fc` … like stage 3" is wrong for the full data. The numbers are not affected.
 
-## 8. Reproduction
+## 6. Reproduction
 
 Run from `resnet20/`, using its own environment:
 
@@ -206,6 +252,7 @@ Run from `resnet20/`, using its own environment:
 .venv\Scripts\python.exe src\resnet20_fault.py overlap logs\exhaustive_cifar10 logs\cifar10_campaign_a
 .venv\Scripts\python.exe src\analyze_damage.py logs\exhaustive_fmnist\faults.csv logs\exhaustive_cifar10\faults.csv
 .venv\Scripts\python.exe src\compare_exact.py
+.venv\Scripts\python.exe src\make_figures_exhaustive.py
 ```
 
-The last two commands print their output. It is saved in `logs/exhaustive_damage_tables.md` (with full paths shortened, and the lines about figure files removed) and `logs/exhaustive_vs_sampled.txt`. The `lo` / `hi` columns in the full runs' `per_*.csv` files and the error bars in `per_bit.png` are Wilson intervals added automatically by `summarize`. Ignore them: every fault was counted, so these shares have no sampling error.
+`analyze_damage.py` and `compare_exact.py` print their output. It is saved in `logs/exhaustive_damage_tables.md` (with full paths shortened, and the lines about figure files removed) and `logs/exhaustive_vs_sampled.txt`. `make_figures_exhaustive.py` writes the figures `figures/exh1` to `exh6` and `figures/exhaustive_numbers.json`, which holds the numbers behind this note's tables. The `lo` / `hi` columns in the full runs' `per_*.csv` files and the error bars in `per_bit.png` are Wilson intervals added automatically by `summarize`. Ignore them: every fault was counted, so these shares have no sampling error.
